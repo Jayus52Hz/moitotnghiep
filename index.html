@@ -61,6 +61,7 @@
   .item > svg, .item > img { display: block; width: 100%; height: 100%; overflow: visible; }
   .item[data-item="figure"] { pointer-events: none; }
   #figure-root { pointer-events: visiblePainted; }
+  #figure-arm-up { transform-box: fill-box; transform-origin: 12% 72%; }
   @media (hover: hover) {
     .item:hover { transform: rotate(var(--r)) scale(1.06); }
     .item[data-item="figure"]:hover { transform: rotate(var(--r)) scale(1.015); }
@@ -485,6 +486,63 @@
 
   const stage = document.getElementById('stage');
   const sounds = new Map();
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const activeMotions = new WeakMap();
+  const itemMotions = {
+    'monitor-dag': {
+      duration: 420,
+      poses: ['translateY(-3%) scale(1.07)', 'scale(.98)', 'scale(1.025)'],
+    },
+    laptop: {
+      duration: 460,
+      poses: ['translateY(-5%) rotate(-6deg)', 'translateY(2%) rotate(3deg)'],
+    },
+    headphone: {
+      duration: 560,
+      poses: ['rotate(-12deg)', 'rotate(9deg)', 'rotate(-4deg)'],
+    },
+    usb: {
+      duration: 380,
+      poses: ['translateX(16%)', 'translateX(-5%)'],
+    },
+    keyboard: {
+      duration: 430,
+      poses: ['translateY(6%) scaleY(.92)', 'translateY(-3%)', 'translateY(3%) scaleY(.96)'],
+    },
+    mouse: {
+      duration: 340,
+      poses: ['translateY(5%) scale(.89)', 'translateY(-3%) scale(1.06)'],
+    },
+    panadol: {
+      duration: 500,
+      poses: ['translateX(-5%) rotate(-9deg)', 'translateX(5%) rotate(8deg)', 'rotate(-4deg)'],
+    },
+    'red-button': {
+      duration: 390,
+      poses: ['translateY(7%) scaleY(.81)', 'translateY(-4%) scaleY(1.07)'],
+    },
+    'rubber-duck': {
+      duration: 650,
+      poses: ['scale(1.13,.86)', 'translateY(-19%) rotate(-9deg)', 'translateY(2%) scale(1.07,.94)'],
+    },
+    diploma: {
+      duration: 570,
+      poses: ['translateX(6%) rotate(11deg)', 'translateX(-4%) rotate(-7deg)', 'rotate(3deg)'],
+    },
+    'black-coffee': {
+      duration: 610,
+      poses: ['translateY(-4%) rotate(-9deg)', 'rotate(6deg)', 'rotate(-3deg)'],
+    },
+    figure: {
+      selector: '#figure-arm-up',
+      duration: 760,
+      poses: ['rotate(-8deg)', 'rotate(6deg)', 'rotate(-7deg)', 'rotate(4deg)'],
+    },
+    cap: {
+      duration: 660,
+      poses: ['translateY(-23%) rotate(-16deg)', 'translateY(-12%) rotate(11deg)', 'translateY(3%) rotate(-4deg)'],
+    },
+  };
   for (const item of stage.querySelectorAll('[data-item]')) {
     const audio = new Audio(`./sounds/${item.dataset.item}.wav`);
     audio.preload = 'auto';
@@ -492,9 +550,25 @@
   }
   let activeAudio;
   stage.addEventListener('click', (event) => {
-    const audio = sounds.get(event.target.closest('.item'));
-    if (audio) playSound(audio);
+    const item = event.target.closest('.item');
+    const audio = sounds.get(item);
+    if (!audio) return;
+    playSound(audio);
+    animateItem(item);
   });
+
+  function animateItem(item) {
+    if (reducedMotion.matches) return;
+    const motion = itemMotions[item.dataset.item];
+    if (!motion) return;
+    const artwork = item.querySelector(motion.selector ?? 'svg');
+    if (!artwork?.animate) return;
+
+    activeMotions.get(artwork)?.cancel();
+    const keyframes = ['none', ...motion.poses, 'none'].map((transform) => ({ transform }));
+    const animation = artwork.animate(keyframes, { duration: motion.duration, easing: 'ease-out' });
+    activeMotions.set(artwork, animation);
+  }
 
   function playSound(audio) {
     activeAudio?.pause();
