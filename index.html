@@ -17,7 +17,8 @@
     min-height: 100svh;
     padding: 1rem max(1rem, env(safe-area-inset-right))
       max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-    background: radial-gradient(ellipse at 50% 32%, #f5f1fa, #e9e3f0 78%);
+    background: radial-gradient(ellipse at 50% 32%, #fff7, transparent 78%), #e9e3f0;
+    transition: background-color .68s ease;
   }
   .page-header {
     grid-area: heading;
@@ -44,23 +45,70 @@
   }
   .layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
   .stage .layer, .stage .item > svg { transition: filter .28s ease, opacity .28s ease; }
-  #bg-sky stop { transition: stop-color .28s ease; }
-  #bg-background circle, #bg-background ellipse { transition: fill .28s ease, opacity .28s ease; }
-  .page.night-desk { background: radial-gradient(ellipse at 50% 34%, #28395e, #11172d 85%); }
-  .night-desk .page-header { color: #f4edff; }
-  .night-desk .page-header h1 { color: #b9c9eb; }
-  .night-desk .stage { box-shadow: 0 0 0 1px #657cac80, 0 14px 32px #080f2580; }
-  .night-desk #bg-sky stop:first-child { stop-color: #1b2648; }
-  .night-desk #bg-sky stop:last-child { stop-color: #283958; }
-  .night-desk #bg-background circle { fill: #6688bd; opacity: .19; }
-  .night-desk #bg-background ellipse { fill: #1b2949; opacity: .82; }
-  .night-desk .confetti { opacity: .44; }
-  .night-desk .item > svg { filter: brightness(.79) saturate(.9); }
-  .night-desk [data-item="laptop"] > svg { filter: drop-shadow(0 0 .55rem #69c8ff88); }
+  #bg-sky stop { transition: stop-color .68s ease; }
+  #bg-background circle, #bg-background ellipse { transition: fill .68s ease, opacity .68s ease; }
+  .page.night-desk { background-color: #d7ddef; }
+  .night-desk #bg-sky stop:first-child { stop-color: #a4b5dc; }
+  .night-desk #bg-sky stop:last-child { stop-color: #d6def5; }
+  .night-desk #bg-background circle { fill: #e3e8fc; opacity: .38; }
+  .night-desk #bg-background ellipse { fill: #eef0fd; opacity: .66; }
+  .night-desk .confetti { opacity: .78; }
+  .night-desk .item > svg { filter: brightness(.94) saturate(.97); }
+  .night-desk [data-item="laptop"] > svg { filter: drop-shadow(0 0 .5rem #7ed1ffb0); }
   .night-desk #laptop-screen { fill: #234675; }
-  .night-desk #red-button-btn-cap { filter: drop-shadow(0 0 10px #ff6b7a); }
-  .night-desk .open-invitation { background: #a1b6ff; color: #172758; }
-  .night-desk .open-invitation:hover { background: #bbcaff; }
+  .night-desk #red-button-btn-cap { filter: drop-shadow(0 0 8px #ff8694a0); }
+  .desk-sky {
+    --orb-size: clamp(1.35rem, 4vw, 2.4rem);
+    position: absolute;
+    top: .35rem;
+    right: clamp(.55rem, 2.6vw, 2.3rem);
+    z-index: 1;
+    width: clamp(3rem, 13vw, 6.5rem);
+    height: calc(var(--orb-size) + .85rem);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .desk-sky::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    inset-inline: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #bd995eb8, transparent);
+  }
+  .night-desk .desk-sky::after {
+    background: linear-gradient(90deg, transparent, #7389b7b8, transparent);
+  }
+  .desk-sky span {
+    position: absolute;
+    bottom: .35rem;
+    left: 50%;
+    width: var(--orb-size);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transition: transform .72s cubic-bezier(.24, .72, .32, 1), opacity .44s ease;
+  }
+  .desk-sky .desk-sun {
+    background: radial-gradient(circle at 33% 30%, #fff7c8, #ffce6f 74%);
+    box-shadow: 0 0 .5rem #ffcf7cb3;
+    transform: translate(-50%, 0);
+    transition-delay: .13s;
+  }
+  .desk-moon {
+    box-shadow: inset calc(var(--orb-size) * .29) calc(var(--orb-size) * -.17) 0 #fff4d8;
+    opacity: 0;
+    transform: translate(-50%, 130%);
+  }
+  .night-desk .desk-sun {
+    opacity: 0;
+    transform: translate(-50%, 130%);
+    transition-delay: 0s;
+  }
+  .night-desk .desk-moon {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: .13s;
+  }
   .desk-clock {
     position: absolute;
     top: .55rem;
@@ -68,10 +116,10 @@
     z-index: 14;
     display: none;
     padding: .22rem .56rem;
-    border: 1px solid #a0b9f076;
+    border: 1px solid #7b90ba80;
     border-radius: .45rem;
-    background: #121d38;
-    color: #c5e3ff;
+    background: #f2f5ff;
+    color: #31416e;
     font: 700 clamp(.72rem, 2vw, 1rem)/1.15 ui-monospace, monospace;
     pointer-events: none;
   }
@@ -305,7 +353,20 @@
     .page-header { align-self: end; font-size: clamp(1rem, 2.75vw, 1.35rem); }
     .open-invitation { align-self: start; }
     .stage { width: min(100%, calc((100svh - 2rem) * 16 / 9)); }
-    .desk-clock { top: .24rem; left: 33%; }
+    .desk-clock {
+      top: .2rem;
+      right: 22%;
+      left: auto;
+      padding: .1rem .38rem;
+      font-size: .62rem;
+    }
+    .desk-sky {
+      --orb-size: .82rem;
+      top: .16rem;
+      right: 8%;
+      height: 1.12rem;
+    }
+    .desk-sky span { bottom: .16rem; }
   }
   @media (max-width: 40rem) and (orientation: portrait) {
     .open-invitation { width: min(100%, 18rem); }
@@ -333,7 +394,7 @@
     [data-item="cap"] { --mobile-x: 46%; --mobile-y: 3%; --mobile-w: 25%; --mobile-h: 13%; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .item, .stage .layer, .stage .item > svg,
+    .item, .page, .stage .layer, .stage .item > svg, .desk-sky span,
     #bg-sky stop, #bg-background circle, #bg-background ellipse { transition: none; }
     .invitation[open],
     .invitation[open]::backdrop,
@@ -353,6 +414,10 @@
   <p class="screen-reader-only" id="desk-status" role="status"></p>
   <div class="stage" id="stage" role="group" aria-label="Các món đồ có âm thanh">
     <span class="desk-clock" aria-hidden="true">02:47</span>
+    <div class="desk-sky" aria-hidden="true">
+      <span class="desk-sun"></span>
+      <span class="desk-moon"></span>
+    </div>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1350" preserveAspectRatio="xMidYMid slice" width="2400" height="1350" class="layer background" aria-hidden="true"><defs><linearGradient id="bg-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CBE4FF" /><stop offset="1" stop-color="#EEF6FF" /></linearGradient></defs><g id="bg-background" data-part="background"><rect width="2400" height="1350" fill="url(#bg-sky)" /><circle cx="1200" cy="640" r="560" fill="#fff" opacity=".55" /><circle cx="1200" cy="640" r="430" fill="#fff" opacity=".6" /><ellipse cx="1200" cy="1420" rx="1700" ry="260" fill="#fff" opacity=".6" /></g></svg>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1350" preserveAspectRatio="xMidYMid slice" width="2400" height="1350" class="layer confetti" aria-hidden="true"><defs /><g id="cf-confetti" data-part="confetti"><circle cx="850" cy="60" r="10" fill="#5FD6A4" /><circle cx="800" cy="330" r="10" fill="#5FD6A4" /><rect x="-15" y="-7" width="30" height="14" rx="7" fill="#FFC93C" transform="translate(1440,330) rotate(-38)" /><rect x="-15" y="-7" width="30" height="14" rx="7" fill="#FFC93C" transform="translate(1450,70) rotate(-49)" /><circle cx="1900" cy="470" r="10" fill="#FF7A7A" /><rect x="-15" y="-7" width="30" height="14" rx="7" fill="#FF7A7A" transform="translate(850,470) rotate(11)" /><circle cx="1840" cy="560" r="10" fill="#5FD6A4" /><circle cx="800" cy="90" r="10" fill="#FFC93C" /><rect x="-15" y="-7" width="30" height="14" rx="7" fill="#FF7A7A" transform="translate(1470,480) rotate(-53)" /><circle cx="2300" cy="420" r="10" fill="#FFC93C" /><circle cx="60" cy="480" r="10" fill="#5BA3FF" /><rect x="-15" y="-7" width="30" height="14" rx="7" fill="#FFC93C" transform="translate(2320,90) rotate(17)" /><rect x="-15" y="-7" width="30" height="14" rx="7" fill="#FF7A7A" transform="translate(1900,60) rotate(-5)" /><rect x="-15" y="-7" width="30" height="14" rx="7" fill="#FF7A7A" transform="translate(880,640) rotate(25)" /><rect x="-15" y="-7" width="30" height="14" rx="7" fill="#FFC93C" transform="translate(1620,560) rotate(2)" /><circle cx="70" cy="90" r="10" fill="#FF7A7A" /></g></svg>
 <button class="item" type="button" data-item="monitor-dag" aria-label="Màn hình Airflow" style="--item-x:4%;--item-y:7.7037037%;--item-w:27%;--item-h:29.9259259%;--r:-4deg;transform-origin:50% 48.5148515%;z-index:1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-324 -196 648 404" width="648" height="404" aria-hidden="true"><defs><filter id="monitor-dag-clay" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="8" result="b" />
