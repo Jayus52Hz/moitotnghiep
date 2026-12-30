@@ -635,6 +635,8 @@
   const deadlineHeading = document.getElementById('deadline-heading');
   const deadlineCount = document.getElementById('deadline-count');
   const sounds = new Map();
+  const figureKissSound = new Audio('./sounds/figure-kiss.wav');
+  figureKissSound.preload = 'auto';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const activeMotions = new WeakMap();
   const itemMotions = {
@@ -725,12 +727,17 @@
     sounds.set(item, audio);
   }
   let activeAudio;
+  let activePlayback;
   stage.addEventListener('click', (event) => {
     const item = event.target.closest('.item');
     const audio = sounds.get(item);
     if (!audio) return;
-    playSound(audio);
-    animateItem(item);
+    if (item.dataset.item === 'figure' && !reducedMotion.matches) {
+      playSound(figureKissSound, () => animateItem(item));
+    } else {
+      playSound(audio);
+      animateItem(item);
+    }
 
     if (item.dataset.item === 'black-coffee') {
       const isNight = page.classList.toggle('night-desk');
@@ -766,12 +773,24 @@
     }
   }
 
-  function playSound(audio) {
+  function playSound(audio, onStart) {
+    if (activeAudio === figureKissSound) {
+      for (const { selector } of itemMotions.figure.additionalMotions) {
+        activeMotions.get(stage.querySelector(selector))?.cancel();
+      }
+    }
     activeAudio?.pause();
     audio.currentTime = 0;
     activeAudio = audio;
-    audio.play().catch((error) => {
-      if (error.name !== 'AbortError') console.warn('Không phát được âm thanh của món đồ.', error);
+    const playback = audio.play();
+    activePlayback = playback;
+    const startMotion = () => {
+      if (activePlayback === playback) onStart?.();
+    };
+    playback.then(startMotion, (error) => {
+      if (error.name === 'AbortError') return;
+      console.warn('Không phát được âm thanh của món đồ.', error);
+      startMotion();
     });
   }
 </script>
